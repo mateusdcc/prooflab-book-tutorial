@@ -1,0 +1,1245 @@
+title = "ProofScript tutorial: formal logic and algebra"
+
+[[entries]]
+id = "tutorial_identity"
+title = "Keep an assumption"
+section = "1 · Implication and named facts"
+kind = "theorem"
+worked = true
+proof = '''
+-- The target is an implication about any proposition P.
+Introduce hP.
+Use [hP].
+'''
+statement = "P → P"
+goal = "P → P"
+variables = [{id = "P", type = "Prop"}]
+guidance = '''
+**Read the goal.** The arrow `→` says that a proof of its left side gives a proof of its right side. `P : Prop` means the proof must work for an arbitrary proposition. There is no assumed proof of `P` at the outset.
+
+**Follow the proof.** A line beginning with `--` is a comment. `Introduce hP.` names the arrow's premise and leaves `P` as the target. The Goals panel now lists `hP : P`. `Use [hP].` closes the target because the named proof has exactly the required type. End ordinary commands with a period.
+'''
+
+[[entries]]
+id = "tutorial_ignore_premise"
+title = "Keep the first premise"
+section = "1 · Implication and named facts"
+kind = "theorem"
+statement = "P → Q → P"
+latex = "P\\to (Q\\to P)"
+goal = "P → Q → P"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+guidance = '''
+**Plan.** Arrows associate to the right, so this is `P → (Q → P)`. Introduce the premises one at a time, giving each a different name. Watch how the target changes after each command.
+
+**Check.** Once the target is `P`, cite the fact with that type. `Exact [reference].` is an alias of `Use [reference].` and requires an exact match.
+'''
+
+[[entries]]
+id = "tutorial_modus_ponens"
+title = "Use a rule to expose its premise"
+section = "1 · Implication and named facts"
+kind = "theorem"
+worked = true
+proof = '''
+From [hP], we have P.
+Apply [hPQ].
+Use [hP].
+'''
+statement = "(P → Q) ∧ (P) → (Q)"
+goal = "Q"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "hPQ", type = "P → Q"}, {id = "hP", type = "P"}]
+guidance = '''
+**Read the context.** The target is `Q`, and the only evidence for it comes from the implication `hPQ`. `From [hP], we have P.` asks Lean to confirm the type of `hP`. This step leaves the target and the original context as they were.
+
+**Follow the proof.** `Apply [hPQ].` matches its conclusion to `Q` and leaves its premise as the new target. The final line cites the proof of that premise. Open the Step trace to compare the earlier and later targets.
+'''
+
+[[entries]]
+id = "tutorial_compose_implications"
+title = "Compose two implications"
+section = "1 · Implication and named facts"
+kind = "theorem"
+statement = "(P → Q) ∧ (Q → R) → (P → R)"
+goal = "P → R"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}, {id = "R", type = "Prop"}]
+hypotheses = [{id = "hPQ", type = "P → Q"}, {id = "hQR", type = "Q → R"}]
+guidance = '''
+**Plan.** Introduce a premise for the desired implication. Work backward from the target: which available rule concludes `R`, and what does that rule require?
+
+**Check.** Every use of `Apply` should simplify the search by revealing a premise you can prove. Inspect the local context before choosing the last cited fact.
+'''
+
+[[entries]]
+id = "tutorial_named_fact"
+title = "Carry an intermediate result forward"
+section = "1 · Implication and named facts"
+kind = "theorem"
+worked = true
+proof = '''
+To show [middle]: Q
+  Apply [hPQ].
+  Use [hP].
+Apply [hQR].
+Use [middle].
+'''
+statement = "(P) ∧ (P → Q) ∧ (Q → R) → (R)"
+goal = "R"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}, {id = "R", type = "Prop"}]
+hypotheses = [{id = "hP", type = "P"}, {id = "hPQ", type = "P → Q"}, {id = "hQR", type = "Q → R"}]
+guidance = '''
+**Plan.** The useful intermediate proposition is `Q`. `To show [middle]: Q` opens it as a subgoal. Indent its proof by two spaces. The name becomes available after you finish its body and dedent.
+
+**Follow the proof.** The first implication and the premise prove the intermediate fact. The second rule reduces the main goal to `Q` again, and the named fact closes it. Use the sticky goal stack to see which level is active.
+'''
+
+[[entries]]
+id = "tutorial_use_assumption"
+title = "Match a target against the context"
+section = "1 · Implication and named facts"
+kind = "theorem"
+statement = "(P) ∧ (P → Q) ∧ (Q → R) ∧ (True) → (R)"
+goal = "R"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}, {id = "R", type = "Prop"}]
+hypotheses = [{id = "hP", type = "P"}, {id = "hPQ", type = "P → Q"}, {id = "hQR", type = "Q → R"}, {id = "irrelevant", type = "True"}]
+guidance = '''
+**Plan.** Reduce the target to the available premise by chaining the two implications. Once the current target appears literally in the local context, try the method `assumption`.
+
+**Check.** `By assumption.` matches the current goal against local facts. With several possible facts, the Goals panel lets you see which type matched.
+'''
+
+[[entries]]
+id = "tutorial_therefore"
+title = "State the conclusion with its method"
+section = "1 · Implication and named facts"
+kind = "theorem"
+worked = true
+proof = '''
+From [hP], by assumption.
+'''
+statement = "(P) → (P)"
+goal = "P"
+variables = [{id = "P", type = "Prop"}]
+hypotheses = [{id = "hP", type = "P"}]
+guidance = '''
+**Follow the proof.** `From [hP], by assumption.` cites a fact and asks Lean to close the goal using the named method. `Therefore, assumption, P.` is an alternative here: it tells Lean the exact proposition you claim and checks that it equals the active target.
+
+**Compare.** A proof sentence can explain its basis, name a method, or assert a precise conclusion. The generated Lean view shows what each form asks Lean to check.
+'''
+
+[[entries]]
+id = "tutorial_therefore_practice"
+title = "State the target after applying a rule"
+section = "1 · Implication and named facts"
+kind = "theorem"
+statement = "(P) ∧ (P → Q) → (Q)"
+goal = "Q"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "hP", type = "P"}, {id = "hPQ", type = "P → Q"}]
+guidance = '''
+**Plan.** Start with the rule whose conclusion matches the initial goal. Once Lean reveals the premise, write a `Therefore` sentence that names that premise and justifies it from the context.
+
+**Check.** The proposition after the second comma has to match the active target. If you state the theorem's original conclusion there, the sentence cannot solve the new premise.
+'''
+
+[[entries]]
+id = "tutorial_and_intro"
+title = "Build a conjunction in named cases"
+section = "2 · Conjunction, disjunction, and equivalence"
+kind = "theorem"
+worked = true
+proof = '''
+Split.
+Case left:
+  Use [hP].
+Case right:
+  Use [hQ].
+'''
+statement = "(P) ∧ (Q) → (P ∧ Q)"
+goal = "P ∧ Q"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "hP", type = "P"}, {id = "hQ", type = "Q"}]
+guidance = '''
+**Read the goal.** To prove `P ∧ Q` you need both components. `Split.` makes one goal for each. `Case left:` and `Case right:` open scoped bodies, each indented by two spaces.
+
+**Follow the proof.** Each body uses the proof that matches its component. You can also solve the goals in order without case headers when the parts are short. A case header ends with a colon.
+'''
+
+[[entries]]
+id = "tutorial_and_swap"
+title = "Swap the components of a conjunction"
+section = "2 · Conjunction, disjunction, and equivalence"
+kind = "theorem"
+statement = "(P ∧ Q) → (Q ∧ P)"
+goal = "Q ∧ P"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "pair", type = "P ∧ Q"}]
+guidance = '''
+**Plan.** The two desired proofs are already inside `pair`. Take it apart, naming the components in the order they occur in the premise. Then build the target conjunction in its own order.
+
+**Check.** Both projections are independent local facts once extracted. In this proof you can solve the two goals in order or use the named case headers from the previous entry.
+'''
+
+[[entries]]
+id = "tutorial_and_association"
+title = "Rebuild a nested conjunction"
+section = "2 · Conjunction, disjunction, and equivalence"
+kind = "theorem"
+statement = "((P ∧ Q) ∧ R) → (P ∧ (Q ∧ R))"
+goal = "P ∧ (Q ∧ R)"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}, {id = "R", type = "Prop"}]
+hypotheses = [{id = "triple", type = "(P ∧ Q) ∧ R"}]
+guidance = '''
+**Plan.** Parentheses determine which pair is immediately available inside the premise. Separate the outer pair first, then split its remaining conjunction as a second step.
+
+**Check.** In the target the parentheses have moved. Open the outer conjunction and see which component requires another split. Give the nested goal a case body or solve its two components in order.
+'''
+
+[[entries]]
+id = "tutorial_or_intro"
+title = "Choose an alternative you can prove"
+section = "2 · Conjunction, disjunction, and equivalence"
+kind = "theorem"
+worked = true
+proof = '''
+Left.
+Use [hP].
+'''
+statement = "(P) → (P ∨ Q)"
+goal = "P ∨ Q"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "hP", type = "P"}]
+guidance = '''
+**Read the goal.** A proof of either alternative is sufficient for `P ∨ Q`. `Left.` focuses the target on `P`. If your evidence were a proof of `Q`, `Right.` would select the other alternative.
+
+**Follow the proof.** This is a choice made while building a disjunction. In the next example you will instead reason from a disjunction without knowing which alternative holds.
+'''
+
+[[entries]]
+id = "tutorial_or_cases"
+title = "Reason from either side of a disjunction"
+section = "2 · Conjunction, disjunction, and equivalence"
+kind = "theorem"
+worked = true
+proof = '''
+Cases on [choice].
+Case left as [hP]:
+  Right.
+  Use [hP].
+Case right as [hQ]:
+  Left.
+  Use [hQ].
+'''
+statement = "(P ∨ Q) → (Q ∨ P)"
+goal = "Q ∨ P"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "choice", type = "P ∨ Q"}]
+guidance = '''
+**Read the premise.** The proposition `P ∨ Q` tells you one of its alternatives holds. `Cases on [choice].` opens two proof branches. In the left branch you may use a proof of `P`. In the right branch you may use a proof of `Q`.
+
+**Follow the proof.** Each branch builds the target disjunction with the side matching its available evidence. The names `hP` and `hQ` belong to their own branches.
+'''
+
+[[entries]]
+id = "tutorial_or_elimination"
+title = "Draw the same conclusion from both cases"
+section = "2 · Conjunction, disjunction, and equivalence"
+kind = "theorem"
+statement = "(P ∨ Q) ∧ (P → R) ∧ (Q → R) → (R)"
+goal = "R"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}, {id = "R", type = "Prop"}]
+hypotheses = [{id = "choice", type = "P ∨ Q"}, {id = "leftRule", type = "P → R"}, {id = "rightRule", type = "Q → R"}]
+guidance = '''
+**Plan.** Both implications conclude `R`, but each requires a different premise. Analyze `choice` and select the appropriate implication in each branch.
+
+**Check.** The goal in both branches begins as `R`. Each branch may use its own evidence and the hypotheses from the outer context.
+'''
+
+[[entries]]
+id = "tutorial_iff_intro"
+title = "Build an equivalence direction by direction"
+section = "2 · Conjunction, disjunction, and equivalence"
+kind = "theorem"
+worked = true
+proof = '''
+Split.
+Case forward:
+  Use [hPQ].
+Case backward:
+  Exact [hQP].
+'''
+statement = "(P → Q) ∧ (Q → P) → (P ↔ Q)"
+goal = "P ↔ Q"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "hPQ", type = "P → Q"}, {id = "hQP", type = "Q → P"}]
+guidance = '''
+**Read the goal.** An equivalence means two implications. `Split.` produces the forward direction `P → Q` and the backward direction `Q → P`. Their scopes can be named `forward` and `backward`.
+
+**Follow the proof.** Here both implications were already supplied. If you had to construct one, the first move inside that branch would be to introduce its premise.
+'''
+
+[[entries]]
+id = "tutorial_iff_rewrite"
+title = "Transport evidence across an equivalence"
+section = "2 · Conjunction, disjunction, and equivalence"
+kind = "theorem"
+statement = "(P ↔ Q) ∧ (P) → (Q)"
+goal = "Q"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "equiv", type = "P ↔ Q"}, {id = "hP", type = "P"}]
+guidance = '''
+**Plan.** A rewrite by an equivalence substitutes equivalent propositions. Here the premise of the equivalence is the type of `hP`. Target that local fact with the `in [reference]` clause.
+
+**Check.** The goal remains `Q` while the type of the chosen local fact changes. Compare it in the context before and after the rewrite. This is useful for moving between two descriptions of the same mathematical condition.
+'''
+
+[[entries]]
+id = "tutorial_negation"
+title = "Prove a negation by deriving a contradiction"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+worked = true
+proof = '''
+Introduce hP.
+Apply [notQ].
+Apply [hPQ].
+Use [hP].
+'''
+statement = "(P → Q) ∧ (¬ Q) → (¬ P)"
+goal = "¬ P"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "hPQ", type = "P → Q"}, {id = "notQ", type = "¬ Q"}]
+guidance = '''
+**Read the goal.** Lean treats `¬ P` as `P → False`. Introduce a hypothetical proof of `P` so that the target becomes `False`.
+
+**Follow the proof.** A proof of `¬ Q` can be applied to a proof of `Q` to obtain `False`. The implication `P → Q` supplies that `Q` once you provide the hypothetical premise.
+'''
+
+[[entries]]
+id = "tutorial_inconsistent_context"
+title = "Find incompatible facts"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+statement = "(P) ∧ (¬ P) → (Q)"
+goal = "Q"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "hP", type = "P"}, {id = "notP", type = "¬ P"}]
+guidance = '''
+**Read the assumptions.** One fact proves a proposition and the other denies it. Their coexistence is impossible, so any target follows in this context.
+
+**Check.** The method `contradiction` searches the local hypotheses for incompatible evidence. Compare this with the preceding example, where you constructed the contradiction explicitly. In a larger proof, exposing the two incompatible facts first makes this method easier to understand.
+'''
+
+[[entries]]
+id = "tutorial_logical_constants"
+title = "Use the proofs of True and False"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+worked = true
+proof = '''
+Use Lean True.intro.
+'''
+statement = "True"
+goal = "True"
+guidance = '''
+**Read the goal.** `True` is a proposition that holds without conditions. Its constructor `True.intro` is a proof with no arguments. In contrast, `False` has no constructor. A local proof of `False` lets you prove any proposition through `False.elim`.
+
+**Follow the proof.** `Use Lean` cites a named declaration from the installed Lean runtime. Here its type is exactly the target proposition.
+'''
+
+[[entries]]
+id = "tutorial_classical_choice"
+title = "Prove a classical alternative"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+worked = true
+proof = '''
+Use Lean Classical.em with (P).
+'''
+statement = "P ∨ ¬ P"
+goal = "P ∨ ¬ P"
+variables = [{id = "P", type = "Prop"}]
+guidance = '''
+**Read the goal.** The excluded-middle principle says that any proposition or its negation holds. The proof of this principle does not tell Lean which side of an arbitrary proposition computes to true.
+
+**Follow the proof.** `Classical.em` supplies the disjunction under Lean's classical principles. The earlier disjunction introductions started with evidence for one specific alternative. Here you will use the disjunction by handling both possibilities.
+'''
+
+[[entries]]
+id = "tutorial_double_negation"
+title = "Remove a double negation classically"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+statement = "(¬ ¬ P) → (P)"
+goal = "P"
+variables = [{id = "P", type = "Prop"}]
+hypotheses = [{id = "notNotP", type = "¬ ¬ P"}]
+guidance = '''
+**Plan.** Use the classical alternative from the worked example to handle two possibilities. In one branch you already have the target. In the other branch, compare the new branch fact with the double-negation premise.
+
+**Check.** Classical reasoning enters at a specific point in this proof. The two case bodies use only their local evidence and the original premise.
+'''
+
+[[entries]]
+id = "tutorial_forall_use"
+title = "Instantiate a universal premise"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+worked = true
+proof = '''
+Use [all] with (a).
+'''
+statement = "(∀ x : A, P x) → (P a)"
+goal = "P a"
+variables = [{id = "A", type = "Type"}, {id = "P", type = "A → Prop"}, {id = "a", type = "A"}]
+hypotheses = [{id = "all", type = "∀ x : A, P x"}]
+guidance = '''
+**Read the context.** A universal proof works at every input, even if nothing is known about the domain beyond its type. The target asks for one instance, at `a`.
+
+**Follow the proof.** `with (a)` supplies the explicit argument to `all`. The parentheses mark the argument boundary. With several explicit arguments, give each its own pair of parentheses and separate them with commas.
+'''
+
+[[entries]]
+id = "tutorial_forall_apply"
+title = "Prove an implication at every point"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+statement = "(∀ x : A, P x → Q x) ∧ (∀ x : A, P x) → (∀ x : A, Q x)"
+goal = "∀ x : A, Q x"
+variables = [{id = "A", type = "Type"}, {id = "P", type = "A → Prop"}, {id = "Q", type = "A → Prop"}]
+hypotheses = [{id = "rule", type = "∀ x : A, P x → Q x"}, {id = "all", type = "∀ x : A, P x"}]
+guidance = '''
+**Plan.** Introduce an arbitrary element. The rule takes an input and a proof of the premise at that input. Applying it with the element supplies the first argument and leaves the second as a target.
+
+**Check.** Your evidence for the remaining target is universal too. Instantiate it at the same element. Compare the explicit argument `x` with the proof premise that Lean asks you to supply separately.
+'''
+
+[[entries]]
+id = "tutorial_exists_witness"
+title = "Choose a witness and prove its property"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+worked = true
+proof = '''
+Witness a.
+Use [atA].
+'''
+statement = "(P a) → (∃ x : A, P x)"
+goal = "∃ x : A, P x"
+variables = [{id = "A", type = "Type"}, {id = "P", type = "A → Prop"}, {id = "a", type = "A"}]
+hypotheses = [{id = "atA", type = "P a"}]
+guidance = '''
+**Read the goal.** A proof of an existential statement must exhibit some element and show that it satisfies the stated property. You already know one such element.
+
+**Follow the proof.** `Witness a.` selects that element and substitutes it into the predicate. The remaining goal is `P a`. This context has a proof of that exact proposition.
+'''
+
+[[entries]]
+id = "tutorial_exists_transport"
+title = "Carry a witness to a different predicate"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+statement = "(∃ x : A, P x) ∧ (∀ x : A, P x → Q x) → (∃ x : A, Q x)"
+goal = "∃ x : A, Q x"
+variables = [{id = "A", type = "Type"}, {id = "P", type = "A → Prop"}, {id = "Q", type = "A → Prop"}]
+hypotheses = [{id = "some", type = "∃ x : A, P x"}, {id = "rule", type = "∀ x : A, P x → Q x"}]
+guidance = '''
+**Plan.** Take apart the existential premise. The first new name denotes an element and the second denotes a proof about that element. Reuse the same witness for the new predicate.
+
+**Check.** The transport rule is valid at every point. Specialize it at the witness before supplying the corresponding proof. No assumption about the rest of the domain is needed.
+'''
+
+[[entries]]
+id = "tutorial_forall_exists"
+title = "Put quantifiers in the right order"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+statement = "∀ x : A, ∃ y : A, y = x"
+latex = "\\forall x:A,\\; \\exists y:A,\\;y=x"
+goal = "∀ x : A, ∃ y : A, y = x"
+variables = [{id = "A", type = "Type"}]
+guidance = '''
+**Plan.** The universal quantifier comes first, so you may name an arbitrary element before choosing the witness. Choose a witness that makes the equality immediate.
+
+**Check.** The proof works even if the type has no elements, because you never need to produce an element before the universal quantifier supplies one. This is why changing the order of quantifiers can change a claim's meaning.
+'''
+
+[[entries]]
+id = "tutorial_entails"
+title = "Pointwise implication"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "definition"
+statement = "P entails Q means that P(x) implies Q(x) for every x in A."
+signature = "(A : Type) (P Q : A → Prop) : Prop"
+value = "∀ x : A, P x → Q x"
+parameter_docs = {A = "The domain.", P = "The premise predicate.", Q = "The conclusion predicate."}
+guidance = '''
+**Read the definition.** `A` is the domain, and `P` and `Q` are predicates on it. Pointwise implication says that wherever `P` holds, `Q` holds at that same point.
+
+**Use it.** The Lean expression is `prooflab_tutorial_entails A P Q`. The bracketed name `[tutorial_entails]` can be passed to `Unfold` when you want to expose the universal and implication structure.
+'''
+
+[[entries]]
+id = "tutorial_unfold_predicate"
+title = "Expose the meaning of a predicate"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+worked = true
+proof = '''
+Unfold [tutorial_entails].
+Introduce x.
+Introduce hx.
+Use [hx].
+'''
+statement = "P entails itself on A."
+goal = "prooflab_tutorial_entails A P P"
+variables = [{id = "A", type = "Type"}, {id = "P", type = "A → Prop"}]
+guidance = '''
+**Read the target.** The target is the named predicate from the preceding definition. It says that at every point, `P` entails itself.
+
+**Follow the proof.** `Unfold` shows the actual universal statement with an implication inside it. Introduce the point and then the proof of the premise. This unfolding reveals mathematical structure you can immediately use.
+'''
+
+[[entries]]
+id = "tutorial_change_goal"
+title = "Choose an equivalent expression for the goal"
+section = "3 · Negation, quantifiers, and definitions"
+kind = "theorem"
+statement = "(P x) → ((fun y : A => P y) x)"
+latex = "P(x)\\Longrightarrow (\\lambda y.\\,P(y))(x)"
+goal = "(fun y : A => P y) x"
+variables = [{id = "A", type = "Type"}, {id = "P", type = "A → Prop"}, {id = "x", type = "A"}]
+hypotheses = [{id = "hx", type = "P x"}]
+guidance = '''
+**Plan.** Evaluate the displayed anonymous function at `x). A function application of this form is definitionally equal to its body with the input substituted. Tell Lean the simpler goal with `Change goal to`.
+
+**Check.** Lean only accepts a new target here if it is definitionally equal to the old one. This is useful for making computation visible, whereas rewriting by a theorem changes the goal using a proved equality.
+'''
+
+[[entries]]
+id = "tutorial_equality_chain"
+title = "Link equalities through a middle term"
+section = "4 · Equality and induction"
+kind = "theorem"
+worked = true
+proof = '''
+Chain [hAB] with [hBC].
+'''
+statement = "(a = b) ∧ (b = c) → (a = c)"
+goal = "a = c"
+variables = [{id = "A", type = "Type"}, {id = "a", type = "A"}, {id = "b", type = "A"}, {id = "c", type = "A"}]
+hypotheses = [{id = "hAB", type = "a = b"}, {id = "hBC", type = "b = c"}]
+guidance = '''
+**Read the premises.** Both equations mention `b`. The first ends at `b`, and the second starts there. They supply the two links in the chain from `a` to `c`.
+
+**Follow the proof.** `Chain` applies transitivity of equality. Order matters because the right side of the first fact must match the left side of the second. Named subgoals are a way to construct missing links.
+'''
+
+[[entries]]
+id = "tutorial_equality_symmetry"
+title = "Reverse an equality for a chain"
+section = "4 · Equality and induction"
+kind = "theorem"
+statement = "(b = a) ∧ (b = c) → (a = c)"
+goal = "a = c"
+variables = [{id = "A", type = "Type"}, {id = "a", type = "A"}, {id = "b", type = "A"}, {id = "c", type = "A"}]
+hypotheses = [{id = "hBA", type = "b = a"}, {id = "hBC", type = "b = c"}]
+guidance = '''
+**Plan.** The middle term is still `b`, but one equality faces the wrong direction for a direct chain. Name the equality with the required direction as an intermediate result.
+
+**Check.** `By symmetry.` reverses the active equality goal. Cite the original fact once the target is in its direction, then return to the main chain.
+'''
+
+[[entries]]
+id = "tutorial_rewrite_forward"
+title = "Substitute inside a function application"
+section = "4 · Equality and induction"
+kind = "theorem"
+statement = "(a = b) → (f a = f b)"
+goal = "f a = f b"
+variables = [{id = "A", type = "Type"}, {id = "B", type = "Type"}, {id = "f", type = "A → B"}, {id = "a", type = "A"}, {id = "b", type = "A"}]
+hypotheses = [{id = "same", type = "a = b"}]
+guidance = '''
+**Plan.** You know that the inputs are equal. The target applies the same function to both. Use the input equality to substitute into the goal.
+
+**Check.** A forward rewrite uses the left side of the cited equation as the pattern. Once the two function applications are identical, Lean can close the resulting reflexive goal.
+'''
+
+[[entries]]
+id = "tutorial_rewrite_backward"
+title = "Rewrite a hypothesis in the reverse direction"
+section = "4 · Equality and induction"
+kind = "theorem"
+statement = "(a = b) ∧ (P b) → (P a)"
+goal = "P a"
+variables = [{id = "A", type = "Type"}, {id = "P", type = "A → Prop"}, {id = "a", type = "A"}, {id = "b", type = "A"}]
+hypotheses = [{id = "same", type = "a = b"}, {id = "atB", type = "P b"}]
+guidance = '''
+**Plan.** The available proof concerns `b`, and the target is about `a`. Choose a rewrite direction that replaces occurrences of `b` with `a`, and target the hypothesis instead of the goal.
+
+**Check.** The reference name survives rewriting. Read its new type in the local context before using it.
+'''
+
+[[entries]]
+id = "tutorial_rewrite_specialize"
+title = "Choose the argument of a rewrite rule"
+section = "4 · Equality and induction"
+kind = "theorem"
+statement = "(∀ x : A, f (g x) = x) → (f (g a) = a)"
+goal = "f (g a) = a"
+variables = [{id = "A", type = "Type"}, {id = "f", type = "A → A"}, {id = "g", type = "A → A"}, {id = "a", type = "A"}]
+hypotheses = [{id = "inverse", type = "∀ x : A, f (g x) = x"}]
+guidance = '''
+**Read the premise.** The equation is universal. A rewrite can infer a suitable input if the pattern is clear. Specifying the input explicitly lets you control which occurrence the step is meant to address.
+
+**Check.** Use `with (…)` to select an input and see what expression becomes reflexive. Parenthesize each argument separately for rules that need more than one.
+'''
+
+[[entries]]
+id = "tutorial_induction_schema"
+title = "Induct on the index of a proposition"
+section = "4 · Equality and induction"
+kind = "theorem"
+worked = true
+proof = '''
+Induct on n.
+Case zero:
+  Use [base].
+Case successor as k, [IH]:
+  Apply [advance] with (k).
+  Use [IH].
+'''
+statement = "(P 0) ∧ (∀ k : Nat, P k → P (Nat.succ k)) → (P n)"
+goal = "P n"
+variables = [{id = "P", type = "Nat → Prop"}, {id = "n", type = "Nat"}]
+hypotheses = [{id = "base", type = "P 0"}, {id = "advance", type = "∀ k : Nat, P k → P (Nat.succ k)"}]
+guidance = '''
+**Read the context.** `P` is an arbitrary family of statements indexed by natural numbers. The base premise establishes its first instance. The step premise takes any index where the family holds and produces the next instance.
+
+**Follow the proof.** Induction on the index creates a zero case and a successor case. In the successor case, `k` names the predecessor and `IH : P k` is the induction hypothesis. The argument is about closure under a step and works for any such family, without using properties of a recursively defined arithmetic operation.
+'''
+
+[[entries]]
+id = "tutorial_induction_practice"
+title = "Propagate a pair of properties together"
+section = "4 · Equality and induction"
+kind = "theorem"
+statement = "(P 0) ∧ (Q 0) ∧ (∀ k : Nat, Q k → P (Nat.succ k)) ∧ (∀ k : Nat, P k → Q (Nat.succ k)) → (P n ∧ Q n)"
+goal = "P n ∧ Q n"
+variables = [{id = "P", type = "Nat → Prop"}, {id = "Q", type = "Nat → Prop"}, {id = "n", type = "Nat"}]
+hypotheses = [{id = "startP", type = "P 0"}, {id = "startQ", type = "Q 0"}, {id = "stepP", type = "∀ k : Nat, Q k → P (Nat.succ k)"}, {id = "stepQ", type = "∀ k : Nat, P k → Q (Nat.succ k)"}]
+guidance = '''
+**Plan.** The induction hypothesis contains both properties at the predecessor, because the target is a conjunction indexed by `n`. Use the two initial facts in the base case. In the successor case, extract both predecessor facts before choosing a component of the new conjunction.
+
+**Check.** Each step rule uses the other property as its premise. The needed fact still concerns the predecessor, while the conclusion concerns its successor. Long step bodies can contain their own named cases.
+'''
+
+[[entries]]
+id = "tutorial_linear_equation"
+title = "Isolate an unknown in a real equation"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+worked = true
+proof = '''
+From [equation], we have that 3 * x - 2 = 10.
+Therefore, linear arithmetic, x = 4.
+'''
+statement = "(3 * x - 2 = 10) → (x = 4)"
+goal = "x = 4"
+variables = [{id = "x", type = "ℝ"}]
+hypotheses = [{id = "equation", type = "3 * x - 2 = 10"}]
+guidance = '''
+**Read the context.** Each occurrence of the unknown is linear: the coefficient of `x` is a constant. The premise is an equation over the reals.
+
+**Follow the proof.** Confirm the equation from the context, then state the exact result before invoking linear arithmetic. Lean converts the equation and target to linear constraints and certifies that the premise forces the conclusion. In the next exercise, make an intermediate equation yourself.
+'''
+
+[[entries]]
+id = "tutorial_two_equations"
+title = "Eliminate one of two unknowns"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+statement = "(x + y = 3) ∧ (x - y = 1) → (x = 2 ∧ y = 1)"
+goal = "x = 2 ∧ y = 1"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}]
+hypotheses = [{id = "sum", type = "x + y = 3"}, {id = "difference", type = "x - y = 1"}]
+guidance = '''
+**Plan.** Look at the sum and difference of the same two unknowns. Combining the equations either adds or cancels one variable. Work out the value of one variable, and record it as a named equality if it helps you see the next step.
+
+**Check.** The target asks for both equalities, so separate the two conclusions. The linear solver sees both premises. Multiplication by a known constant is linear, whereas multiplying the two unknowns would require different reasoning.
+'''
+
+[[entries]]
+id = "tutorial_divide_equation"
+title = "Clear a denominator when it is nonzero"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+library = true
+proof = '''
+Use Lean div_eq_iff with (nonzero).
+'''
+statement = "(d ≠ 0) → (x / d = c ↔ x = c * d)"
+goal = "x / d = c ↔ x = c * d"
+variables = [{id = "x", type = "ℝ"}, {id = "d", type = "ℝ"}, {id = "c", type = "ℝ"}]
+hypotheses = [{id = "nonzero", type = "d ≠ 0"}]
+parameter_docs = {x = "The numerator.", d = "The denominator.", c = "The stated quotient.", nonzero = "Evidence that multiplication by d reverses division by d."}
+usage = "Rewrite [tutorial_divide_equation] with (x), (d), (c), (nonzero)."
+usage_note = "On a target x / d = c, replace the division equation by x = c * d."
+guidance = '''
+**Read the rule.** Clearing the denominator requires `d ≠ 0`. Lean's real division is defined even when the denominator is zero, so the side condition is part of the mathematical statement and must be supplied.
+
+**Reuse it.** In a later proof, rewrite with this rule to change a division equation into a multiplication equation. Give the operands in the order `x`, `d`, `c`, followed by the proof of the denominator condition.
+'''
+
+[[entries]]
+id = "tutorial_clear_denominator"
+title = "Convert division into a multiplication equation"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+statement = "(d ≠ 0) ∧ (x = c * d) → (x / d = c)"
+goal = "x / d = c"
+variables = [{id = "x", type = "ℝ"}, {id = "d", type = "ℝ"}, {id = "c", type = "ℝ"}]
+hypotheses = [{id = "nonzero", type = "d ≠ 0"}, {id = "multiplied", type = "x = c * d"}]
+guidance = '''
+**Plan.** Find the supplied library fact that relates this quotient to an equivalent equation without division. Check its parameter order and which premise it requires. Use the names from the current context as explicit arguments.
+
+**Check.** Inspect the new goal after rewriting. It should be a plain multiplication equality. The additional context includes an equation in that form.
+'''
+
+[[entries]]
+id = "tutorial_polynomial_expansion"
+title = "Recognize a polynomial identity"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+worked = true
+proof = '''
+By polynomial identity.
+'''
+statement = "(x + y)^2 = x^2 + 2 * x * y + y^2"
+latex = "(x+y)^2=x^2+2xy+y^2"
+goal = "(x + y)^2 = x^2 + 2 * x * y + y^2"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}]
+guidance = '''
+**Read the target.** Both sides are polynomials in `x` and `y`. The square on the left is a product of identical factors. Expanding and collecting like terms gives the three terms on the right.
+
+**Follow the proof.** `By polynomial identity.` normalizes polynomial expressions using the ring laws and compares their normal forms. It needs no numerical values or inequality premises. It handles this fixed exponent because exponentiation by a known natural number expands to a finite product.
+'''
+
+[[entries]]
+id = "tutorial_difference_of_squares"
+title = "Factor a difference of squares"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+statement = "x^2 - y^2 = (x-y) * (x+y)"
+latex = "x^2-y^2=(x-y)(x+y)"
+goal = "x^2 - y^2 = (x-y) * (x+y)"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}]
+guidance = '''
+**Plan.** Expand the two factors on the right mentally and identify which mixed terms cancel. Both sides use only ring operations with fixed exponents.
+
+**Check.** Choose the method that checks equality by polynomial normalization. The method should work for arbitrary real values, so testing the formula at specific numbers is unnecessary.
+'''
+
+[[entries]]
+id = "tutorial_rational_numbers"
+title = "Normalize closed rational expressions"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+worked = true
+proof = '''
+By numeric normalization.
+'''
+statement = "(1 : Rat)/2 + 1/3 = 5/6"
+latex = "\\tfrac12+\\tfrac13=\\tfrac56\\quad\\text{in }\\mathbb{Q}"
+goal = "(1 : Rat)/2 + 1/3 = 5/6"
+guidance = '''
+**Read the notation.** The annotation `(1 : Rat)` fixes the type of the arithmetic expression. The fractions therefore have exact rational values. Their common denominator is six.
+
+**Follow the proof.** Numeric normalization proves the equality by evaluating and reducing closed expressions. In a proof with an unknown variable it can still normalize constants, but it cannot infer a value for that variable without premises.
+'''
+
+[[entries]]
+id = "tutorial_integer_offset"
+title = "Use the discreteness of integer order"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+statement = "(m < n) → (m + 1 ≤ n)"
+latex = "m<n\\Longrightarrow m+1\\le n\\quad (m,n\\in\\mathbb{Z})"
+goal = "m + 1 ≤ n"
+variables = [{id = "m", type = "Int"}, {id = "n", type = "Int"}]
+hypotheses = [{id = "strict", type = "m < n"}]
+guidance = '''
+**Read the domain.** The variables are integers and the hypothesis is strict. If one integer is strictly above another, it is at least one unit larger. This statement would fail over the reals.
+
+**Plan.** Choose the method for linear integer constraints. Its integer interpretation rules out values strictly between consecutive integers.
+'''
+
+[[entries]]
+id = "tutorial_square_int"
+title = "Use a theorem about integer squares"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+worked = true
+proof = '''
+By square nonnegativity.
+'''
+statement = "0 ≤ z^2"
+goal = "0 ≤ z^2"
+variables = [{id = "z", type = "Int"}]
+guidance = '''
+**Read the target.** A square of an integer is nonnegative, even if the integer is negative. The method `square nonnegativity` applies the Lean fact for `Int` to a power with exponent two.
+
+**Compare.** Numeric normalization is suitable for a specified integer. The square rule works for an arbitrary integer. Later, the positivity and nonlinear arithmetic methods will handle analogous real-number goals.
+'''
+
+[[entries]]
+id = "tutorial_decide_closed"
+title = "Check a decidable closed proposition"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+statement = "(3 : Int) < 7"
+latex = "3<7\\quad\\text{in }\\mathbb{Z}"
+goal = "(3 : Int) < 7"
+guidance = '''
+**Plan.** This proposition has no unknowns or assumptions. Lean has a decision procedure for comparison of integers, which can determine whether the comparison is true.
+
+**Check.** `By decide.` succeeds when a decidability instance can compute a positive result on the actual proposition. A decidably false target still cannot be proved.
+'''
+
+[[entries]]
+id = "tutorial_algebra_from"
+title = "Use a cited algebraic premise"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+worked = true
+proof = '''
+From [twice], algebraically.
+'''
+statement = "(2*x = 10) → (x = 5)"
+goal = "x = 5"
+variables = [{id = "x", type = "Rat"}]
+hypotheses = [{id = "twice", type = "2*x = 10"}]
+guidance = '''
+**Read the premise.** The equation gives twice an unknown rational number. The cited form `From [twice], algebraically.` tells Lean to focus on that fact while using its general reasoning engine.
+
+**Compare.** `Therefore, algebraically, x = 5.` would state the output explicitly. An open-ended cue after `By` may use the optional local translator when enabled. The commands in this book have deterministic proofs, and any model translation still has to pass Lean's checker.
+'''
+
+[[entries]]
+id = "tutorial_simplify"
+title = "Remove neutral elements"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+statement = "(x + 0) * 1 = x"
+goal = "(x + 0) * 1 = x"
+variables = [{id = "x", type = "ℝ"}]
+guidance = '''
+**Plan.** Identify the two neutral elements and the operations they belong to. The goal should simplify first by the law for addition and then by the law for multiplication.
+
+**Check.** `By simplification.` applies Lean's registered simplification rules to the target and context. Prefer a named rewrite when you want to demonstrate one specific mathematical substitution.
+'''
+
+[[entries]]
+id = "tutorial_lean_fact"
+title = "Use a library fact by its qualified name"
+section = "5 · Equations, normalization, and identities"
+kind = "theorem"
+worked = true
+proof = '''
+Use Lean Iff.mp with (equivalence), (haveQ).
+'''
+statement = "(Q ↔ P) ∧ (Q) → (P)"
+goal = "P"
+variables = [{id = "P", type = "Prop"}, {id = "Q", type = "Prop"}]
+hypotheses = [{id = "equivalence", type = "Q ↔ P"}, {id = "haveQ", type = "Q"}]
+guidance = '''
+**Read the rule.** `Iff.mp` extracts the forward implication of an equivalence and applies it to a proof of the left side. Its first explicit argument is the equivalence, and its second explicit argument is the premise of that direction.
+
+**Follow the proof.** The term arguments are Lean expressions, so local names inside `with` are written without brackets. `Use Lean` asks Lean to check a declaration from the installed runtime. A book's named rule is usually easier to discover and cite in later exercises.
+'''
+
+[[entries]]
+id = "tutorial_le_antisymm"
+title = "Recognize equality from the two bounds"
+section = "6 · Order, sign, and absolute value"
+kind = "theorem"
+library = true
+proof = '''
+Use Lean le_antisymm with (xy), (yx).
+'''
+statement = "(x ≤ y) ∧ (y ≤ x) → (x = y)"
+goal = "x = y"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}]
+hypotheses = [{id = "xy", type = "x ≤ y"}, {id = "yx", type = "y ≤ x"}]
+parameter_docs = {x = "The first object being compared.", y = "The second object being compared.", xy = "An upper bound y for x.", yx = "An upper bound x for y."}
+usage = "Apply [tutorial_le_antisymm]."
+usage_note = "Prove an equality by proving the two opposite weak inequalities."
+guidance = '''
+**Read the rule.** On the real line, `x ≤ y` and `y ≤ x` together force equality. This rule is antisymmetry; it uses both comparison directions.
+
+**Reuse it.** When a real equality can be approached from opposite bounds, apply this theorem. Lean will leave the two comparisons as premises unless you supply their proofs explicitly.
+'''
+
+[[entries]]
+id = "tutorial_order_chain"
+title = "Combine strict and weak bounds"
+section = "6 · Order, sign, and absolute value"
+kind = "theorem"
+statement = "(x < y) ∧ (y ≤ z) → (x < z)"
+goal = "x < z"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}, {id = "z", type = "ℝ"}]
+hypotheses = [{id = "xy", type = "x < y"}, {id = "yz", type = "y ≤ z"}]
+guidance = '''
+**Read the hypotheses.** The first comparison is strict, and the second permits equality. The strict step is enough to give a strict comparison between the endpoints.
+
+**Plan.** Both comparisons are linear. Ask the linear solver to combine them and watch the goal. Replacing the strict premise by a weak one would support a different conclusion.
+'''
+
+[[entries]]
+id = "tutorial_mul_nonneg"
+title = "Multiply an inequality by a nonnegative factor"
+section = "6 · Order, sign, and absolute value"
+kind = "theorem"
+library = true
+proof = '''
+Use Lean mul_le_mul_of_nonneg_left with (ordered), (sign).
+'''
+statement = "(x ≤ y) ∧ (0 ≤ c) → (c * x ≤ c * y)"
+goal = "c * x ≤ c * y"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}, {id = "c", type = "ℝ"}]
+hypotheses = [{id = "ordered", type = "x ≤ y"}, {id = "sign", type = "0 ≤ c"}]
+usage = "Apply [tutorial_mul_nonneg]."
+guidance = '''
+**Read the rule.** Multiplication by a nonnegative real preserves weak order. The weak conclusion includes the case `c = 0`. If `c` were strictly negative the order would reverse.
+
+**Reuse it.** Find the proof of the original comparison and the sign of the factor before applying the rule.
+'''
+
+[[entries]]
+id = "tutorial_mul_nonpos"
+title = "Multiply an inequality by a nonpositive factor"
+section = "6 · Order, sign, and absolute value"
+kind = "theorem"
+library = true
+proof = '''
+Use Lean mul_le_mul_of_nonpos_left with (ordered), (sign).
+'''
+statement = "(x ≤ y) ∧ (c ≤ 0) → (c * y ≤ c * x)"
+goal = "c * y ≤ c * x"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}, {id = "c", type = "ℝ"}]
+hypotheses = [{id = "ordered", type = "x ≤ y"}, {id = "sign", type = "c ≤ 0"}]
+usage = "Apply [tutorial_mul_nonpos]."
+guidance = '''
+**Read the rule.** A nonpositive factor reverses weak order. The factor may be zero, which yields equality and is still a valid weak comparison.
+
+**Compare.** The operands on the conclusion are in the reverse order from the earlier nonnegative rule. Pick the rule based on the sign evidence available in your context.
+'''
+
+[[entries]]
+id = "tutorial_negative_scaling"
+title = "Track an order reversal"
+section = "6 · Order, sign, and absolute value"
+kind = "theorem"
+statement = "(x ≤ y) → ((-2 : ℝ) * y ≤ (-2 : ℝ) * x)"
+goal = "(-2 : ℝ) * y ≤ (-2 : ℝ) * x"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}]
+hypotheses = [{id = "ordered", type = "x ≤ y"}]
+guidance = '''
+**Plan.** Determine the sign of the constant factor before choosing a multiplication rule. The library contains a separate rule for each sign.
+
+**Check.** One premise is the comparison you started with. The other is a closed numerical inequality. Solve them in the order shown in the Goals panel.
+'''
+
+[[entries]]
+id = "tutorial_positive_scale"
+title = "Prove the sign of a product"
+section = "6 · Order, sign, and absolute value"
+kind = "theorem"
+statement = "(0 < c) ∧ (0 < d) → (0 < c * d)"
+goal = "0 < c * d"
+variables = [{id = "c", type = "ℝ"}, {id = "d", type = "ℝ"}]
+hypotheses = [{id = "hc", type = "0 < c"}, {id = "hd", type = "0 < d"}]
+guidance = '''
+**Plan.** The premises give a strictly positive sign for each factor. The target asks for the sign of the product, so choose the structural sign method.
+
+**Check.** Distinguish `0 < x` from `0 ≤ x`. Combining weak nonnegativity facts alone cannot establish a strict sign, because one factor might vanish.
+'''
+
+[[entries]]
+id = "tutorial_square_bound"
+title = "Recognize a nonlinear inequality"
+section = "6 · Order, sign, and absolute value"
+kind = "theorem"
+worked = true
+proof = '''
+To show [square]: 0 ≤ (x-y)^2
+  By positivity.
+By nonlinear arithmetic.
+'''
+statement = "2 * x * y ≤ x^2 + y^2"
+latex = "2xy\\le x^2+y^2"
+goal = "2 * x * y ≤ x^2 + y^2"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}]
+guidance = '''
+**Read the target.** Rearranging leaves the polynomial `x² - 2xy + y²`, which is the square of a difference.
+
+**Follow the proof.** The named fact supplies the nonnegativity of that square. Nonlinear arithmetic combines this evidence with the polynomial identity. Naming the square first exposes the mathematical reason for the bound.
+'''
+
+[[entries]]
+id = "tutorial_square_shift"
+title = "Obtain a lower bound using a square"
+section = "6 · Order, sign, and absolute value"
+kind = "theorem"
+statement = "2 * x ≤ x^2 + 1"
+latex = "2x\\le x^2+1"
+goal = "2 * x ≤ x^2 + 1"
+variables = [{id = "x", type = "ℝ"}]
+guidance = '''
+**Plan.** Bring all terms to one side and identify a square. Prove its nonnegativity separately so the final nonlinear arithmetic step has the bound that explains your argument.
+
+**Check.** This inequality holds for any real input. For equality to occur, the difference whose square you used must vanish.
+'''
+
+[[entries]]
+id = "tutorial_abs_triangle"
+title = "Triangle inequality on the real line"
+section = "6 · Order, sign, and absolute value"
+kind = "theorem"
+library = true
+proof = '''
+To show [upper]: x + y ≤ |x| + |y|
+  Use Lean add_le_add with (le_abs_self x), (le_abs_self y).
+To show [lower]: -(|x| + |y|) ≤ x + y
+  To show [hx]: -x ≤ |x|
+    Use Lean neg_le_abs with (x).
+  To show [hy]: -y ≤ |y|
+    Use Lean neg_le_abs with (y).
+  By linear arithmetic.
+To show [bounds]: -(|x| + |y|) ≤ x + y ∧ x + y ≤ |x| + |y|
+  Split.
+  Use [lower].
+  Use [upper].
+Use Lean abs_le.mpr with (bounds).
+'''
+statement = "|x + y| ≤ |x| + |y|"
+latex = "\\lvert x+y\\rvert\\le\\lvert x\\rvert+\\lvert y\\rvert"
+goal = "|x + y| ≤ |x| + |y|"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}]
+parameter_docs = {x = "The first signed term.", y = "The second signed term."}
+usage = "Use [tutorial_abs_triangle] with (x), (y)."
+guidance = '''
+**Read the rule.** An absolute-value bound amounts to upper and lower bounds on the expression inside it. Each term lies between the negative and the positive of its own absolute value, so adding the two intervals gives the required bound.
+
+**Reuse it.** The arguments are the two signed terms whose sum you want to bound. Use their absolute values when choosing a tolerance or an error budget.
+'''
+
+[[entries]]
+id = "tutorial_abs_with_bounds"
+title = "Add two error bounds"
+section = "6 · Order, sign, and absolute value"
+kind = "theorem"
+statement = "(|x| ≤ a) ∧ (|y| ≤ b) → (|x + y| ≤ a + b)"
+goal = "|x + y| ≤ a + b"
+variables = [{id = "x", type = "ℝ"}, {id = "y", type = "ℝ"}, {id = "a", type = "ℝ"}, {id = "b", type = "ℝ"}]
+hypotheses = [{id = "boundX", type = "|x| ≤ a"}, {id = "boundY", type = "|y| ≤ b"}]
+guidance = '''
+**Plan.** First use the triangle inequality to replace the absolute value of a sum by a sum of two absolute values. Each of those terms has a separate upper bound in the context.
+
+**Check.** Separate the triangle step from the linear step. The latter treats `|x|` and `|y|` as real numbers with known upper bounds, without making any assumption about the signs of `x` or `y`.
+'''
+
+[[entries]]
+id = "tutorial_sum_empty"
+title = "Read the empty sum"
+section = "7 · Finite sums and products"
+kind = "theorem"
+worked = true
+proof = '''
+Use Lean Finset.sum_empty.
+'''
+statement = "(∑ i ∈ (∅ : Finset Nat), f i) = 0"
+latex = "\\sum_{i\\in\\varnothing} f(i)=0"
+goal = "(∑ i ∈ (∅ : Finset Nat), f i) = 0"
+variables = [{id = "f", type = "Nat → ℝ"}]
+guidance = '''
+**Read the notation.** In `∑ i ∈ s, f i`, `s` is a finite index set and `i` is local to the summand. The type annotation tells Lean which kind of indices the empty set has. With nothing to add, the result is the additive identity.
+
+**Follow the proof.** The library rule for the empty set applies for any summand of the right type. Think of the index set and the function as separate inputs.
+'''
+
+[[entries]]
+id = "tutorial_prod_empty"
+title = "Read the empty product"
+section = "7 · Finite sums and products"
+kind = "theorem"
+statement = "(∏ i ∈ (∅ : Finset Nat), f i) = 1"
+latex = "\\prod_{i\\in\\varnothing} f(i)=1"
+goal = "(∏ i ∈ (∅ : Finset Nat), f i) = 1"
+variables = [{id = "f", type = "Nat → ℝ"}]
+guidance = '''
+**Plan.** A product begins with the multiplicative identity, so a product with no factors is a precise, useful case. Identify the corresponding declaration in Lean's Finset library.
+
+**Check.** The formula is independent of the function because no indices are used. Compare the neutral element here with the empty sum.
+'''
+
+[[entries]]
+id = "tutorial_single_index"
+title = "Evaluate a sum over a singleton"
+section = "7 · Finite sums and products"
+kind = "theorem"
+statement = "(∑ i ∈ {k}, f i) = f k"
+latex = "\\sum_{i\\in\\{k\\}} f(i)=f(k)"
+goal = "(∑ i ∈ {k}, f i) = f k"
+variables = [{id = "f", type = "Nat → ℝ"}, {id = "k", type = "Nat"}]
+guidance = '''
+**Plan.** A singleton finite set contains one index. Reduce the summation using the rule that collapses it to that single term.
+
+**Check.** Because the index is known but the function is arbitrary, numeric normalization alone cannot evaluate the summand. Simplification can remove the sum without evaluating the function.
+'''
+
+[[entries]]
+id = "tutorial_sum_add"
+title = "Distribute a finite sum over addition"
+section = "7 · Finite sums and products"
+kind = "theorem"
+library = true
+proof = '''
+Use Lean Finset.sum_add_distrib.
+'''
+statement = "(∑ i ∈ s, (f i + g i)) = (∑ i ∈ s, f i) + (∑ i ∈ s, g i)"
+latex = "\\sum_{i\\in s}(f(i)+g(i))=\\sum_{i\\in s}f(i)+\\sum_{i\\in s}g(i)"
+goal = "(∑ i ∈ s, (f i + g i)) = (∑ i ∈ s, f i) + (∑ i ∈ s, g i)"
+variables = [{id = "s", type = "Finset Nat"}, {id = "f", type = "Nat → ℝ"}, {id = "g", type = "Nat → ℝ"}]
+parameter_docs = {s = "The shared finite set of indices.", f = "The first summand.", g = "The second summand."}
+usage = "Rewrite [tutorial_sum_add] with (s), (f), (g)."
+guidance = '''
+**Read the rule.** For the same finite set, adding the two summands pointwise and then summing equals summing each separately and adding the results. Parentheses around `f i + g i` keep the operation inside the sum.
+
+**Reuse it.** Supply the index set and the two functions. Rewriting by the rule exposes separate sums that you can rearrange or estimate independently.
+'''
+
+[[entries]]
+id = "tutorial_sum_swap"
+title = "Swap two summands term by term"
+section = "7 · Finite sums and products"
+kind = "theorem"
+statement = "(∑ i ∈ s, (f i + g i)) = (∑ i ∈ s, (g i + f i))"
+latex = "\\sum_{i\\in s}(f(i)+g(i))=\\sum_{i\\in s}(g(i)+f(i))"
+goal = "(∑ i ∈ s, (f i + g i)) = (∑ i ∈ s, (g i + f i))"
+variables = [{id = "s", type = "Finset Nat"}, {id = "f", type = "Nat → ℝ"}, {id = "g", type = "Nat → ℝ"}]
+guidance = '''
+**Plan.** Apply the finite-sum addition rule on each side. Use the argument list to control which expression the current step expands. Afterward only the order of two real quantities should differ.
+
+**Check.** The last operation is commutativity of ordinary real addition. A polynomial identity method can establish that equality without examining the individual values of the sums.
+'''
+
+[[entries]]
+id = "tutorial_sum_nonneg"
+title = "Sum nonnegative terms"
+section = "7 · Finite sums and products"
+kind = "theorem"
+library = true
+proof = '''
+Use Lean Finset.sum_nonneg with (terms).
+'''
+statement = "(∀ i ∈ s, 0 ≤ f i) → (0 ≤ ∑ i ∈ s, f i)"
+latex = "(\\forall i\\in s,\\,0\\le f(i))\\Longrightarrow0\\le\\sum_{i\\in s}f(i)"
+goal = "0 ≤ ∑ i ∈ s, f i"
+variables = [{id = "s", type = "Finset Nat"}, {id = "f", type = "Nat → ℝ"}]
+hypotheses = [{id = "terms", type = "∀ i ∈ s, 0 ≤ f i"}]
+parameter_docs = {s = "The finite set being summed over.", f = "The real-valued summand.", terms = "A nonnegativity proof at each included index."}
+usage = "Apply [tutorial_sum_nonneg]."
+guidance = '''
+**Read the rule.** The hypothesis says every term with an index in `s` is nonnegative. It places no condition on values outside the finite set. The sum cannot be negative.
+
+**Reuse it.** To apply this theorem in a fresh proof, supply the pointwise sign claim. When proving that claim, introduce both the index and its membership in `s`.
+'''
+
+[[entries]]
+id = "tutorial_sum_square"
+title = "Bound a sum of squares from below"
+section = "7 · Finite sums and products"
+kind = "theorem"
+statement = "0 ≤ ∑ i ∈ s, (f i)^2"
+latex = "0\\le\\sum_{i\\in s}f(i)^2"
+goal = "0 ≤ ∑ i ∈ s, (f i)^2"
+variables = [{id = "s", type = "Finset Nat"}, {id = "f", type = "Nat → ℝ"}]
+guidance = '''
+**Plan.** Use the sign of each summand to deduce the sign of the whole sum. The premise you will need is universal over the indices in the finite set.
+
+**Check.** After introducing an index and its membership proof, the goal is a nonnegative real square. Its sign is independent of which index was chosen.
+'''
+
+[[entries]]
+id = "tutorial_prod_mul"
+title = "Distribute a finite product over multiplication"
+section = "7 · Finite sums and products"
+kind = "theorem"
+library = true
+proof = '''
+Use Lean Finset.prod_mul_distrib.
+'''
+statement = "(∏ i ∈ s, (f i * g i)) = (∏ i ∈ s, f i) * (∏ i ∈ s, g i)"
+latex = "\\prod_{i\\in s}(f(i)g(i))=\\left(\\prod_{i\\in s}f(i)\\right)\\left(\\prod_{i\\in s}g(i)\\right)"
+goal = "(∏ i ∈ s, (f i * g i)) = (∏ i ∈ s, f i) * (∏ i ∈ s, g i)"
+variables = [{id = "s", type = "Finset Nat"}, {id = "f", type = "Nat → ℝ"}, {id = "g", type = "Nat → ℝ"}]
+parameter_docs = {s = "The common finite index set.", f = "The first family of factors.", g = "The second family of factors."}
+usage = "Rewrite [tutorial_prod_mul] with (s), (f), (g)."
+guidance = '''
+**Read the rule.** Each chosen index contributes a product of two factors. Commutativity of real multiplication lets you gather all the first factors and all the second factors. Both products use the same finite set of indices.
+
+**Reuse it.** Keep this rule separate from the addition rule for sums. Products of sums do not split in the analogous way.
+'''
+
+[[entries]]
+id = "tutorial_prod_swap"
+title = "Swap two factor families"
+section = "7 · Finite sums and products"
+kind = "theorem"
+statement = "(∏ i ∈ s, (f i * g i)) = (∏ i ∈ s, (g i * f i))"
+latex = "\\prod_{i\\in s}(f(i)g(i))=\\prod_{i\\in s}(g(i)f(i))"
+goal = "(∏ i ∈ s, (f i * g i)) = (∏ i ∈ s, (g i * f i))"
+variables = [{id = "s", type = "Finset Nat"}, {id = "f", type = "Nat → ℝ"}, {id = "g", type = "Nat → ℝ"}]
+guidance = '''
+**Plan.** Follow the strategy from the analogous sum exercise, now using the product rule. Choose the argument order so each side is expanded deliberately.
+
+**Check.** Once expanded, each finite product is a single real number. Multiplication of those numbers is commutative regardless of the index set or the functions used.
+'''
+
+[[entries]]
+id = "tutorial_prod_congr"
+title = "Change only factors actually used"
+section = "7 · Finite sums and products"
+kind = "theorem"
+worked = true
+proof = '''
+Use Lean Finset.prod_congr with (rfl), (agree).
+'''
+statement = "(∀ i ∈ s, f i = g i) → ((∏ i ∈ s, f i) = (∏ i ∈ s, g i))"
+latex = "(\\forall i\\in s,\\, f(i)=g(i))\\Longrightarrow\\prod_{i\\in s}f(i)=\\prod_{i\\in s}g(i)"
+goal = "(∏ i ∈ s, f i) = (∏ i ∈ s, g i)"
+variables = [{id = "s", type = "Finset Nat"}, {id = "f", type = "Nat → ℝ"}, {id = "g", type = "Nat → ℝ"}]
+hypotheses = [{id = "agree", type = "∀ i ∈ s, f i = g i"}]
+guidance = '''
+**Read the statement.** The functions may differ outside the finite set. That never changes the value of a product taken over the set.
+
+**Follow the proof.** The Lean product-congruence rule takes an equality of the two index sets and pointwise equality on the set being used. Here the index sets agree by reflexivity. The premise already proves equality of the participating factors.
+'''
+
+[[entries]]
+id = "tutorial_finite_comparison"
+title = "Compare two sums by comparing their terms"
+section = "7 · Finite sums and products"
+kind = "theorem"
+statement = "(∀ i ∈ s, g i ≤ f i) → ((∑ i ∈ s, g i) ≤ (∑ i ∈ s, f i))"
+latex = "(\\forall i\\in s,\\,g(i)\\le f(i))\\Longrightarrow\\sum_{i\\in s}g(i)\\le\\sum_{i\\in s}f(i)"
+goal = "(∑ i ∈ s, g i) ≤ (∑ i ∈ s, f i)"
+variables = [{id = "s", type = "Finset Nat"}, {id = "f", type = "Nat → ℝ"}, {id = "g", type = "Nat → ℝ"}]
+hypotheses = [{id = "ordered", type = "∀ i ∈ s, g i ≤ f i"}]
+guidance = '''
+**Plan.** The pointwise comparison suggests forming a nonnegative difference at each included index. Organize the proof into a universal sign fact, a nonnegative sum of those differences, and a comparison of the original sums.
+
+**Check.** To turn a sum of differences into a difference of sums, the Lean rule `Finset.sum_sub_distrib` is available. Decide where to apply the equality you obtain. Once you know the difference of the original sums is nonnegative, linear arithmetic yields the comparison.
+'''

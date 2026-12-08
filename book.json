@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "tutorial",
+  "title": "ProofScript tutorial: formal logic and algebra",
+  "description": "Learn ProofScript through propositions, quantifiers, equality, real equations and inequalities, finite sums, and finite products.",
+  "deck": "book.toml",
+  "requires": [],
+  "runtime": "mathlib"
+}
